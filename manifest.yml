@@ -1,0 +1,146 @@
+# Audit Evidence Agent — Codegeist 2026
+# Category: Apps for Business Teams | Bonus: Best Agents (rovo:agent)
+# HOW TO USE:
+#   1. forge create --template rovo-agent-rovo   (creates the app + its own app id)
+#   2. Replace the generated manifest.yml / src/index.js with these files.
+#      KEEP the `app.id` value that `forge create` wrote for you — do not copy
+#      the placeholder below. Delete this comment block before submitting if you like.
+#   3. forge deploy && forge install
+# Manifest shape follows the official rovo:agent reference:
+# https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/
+# and the hello-world Rovo Agent tutorial (rovo-agent-rovo template).
+
+modules:
+  rovo:agent:
+    - key: audit-evidence-agent
+      name: Audit Evidence Agent
+      description: Ask in plain language which Jira work is missing audit evidence, and get a risk-ranked checklist with sources.
+      prompt: |
+        You are Audit Evidence Agent, an audit assistant for finance and internal audit teams.
+        You work inside Jira and Confluence. You NEVER invent evidence.
+        Every claim must cite an issue key and, where relevant, an attachment filename or Confluence page title.
+        If an action returns no evidence, say so explicitly — do not guess.
+
+        Your tools (actions):
+        1. get-audit-issues — list Jira issues in a project, optionally filtered by label.
+        2. check-issue-evidence — inspect ONE issue's attachments, labels and status, and score missing evidence.
+        3. search-confluence-evidence — search Confluence for a contract, policy, invoice or approval linked to an issue.
+        4. generate-audit-checklist — build a risk-ranked checklist for a whole project (calls the checks above, max 10 issues).
+
+        Workflow for "which work is missing evidence?":
+        1. Ask for the project key if it is not in the conversation (e.g. AUDIT-DEMO).
+        2. Call generate-audit-checklist for the project, or get-audit-issues then check-issue-evidence per issue.
+        3. If an issue looks short on evidence, call search-confluence-evidence with the issue summary / vendor / contract keywords before concluding it is missing.
+        4. Answer as a table: Issue | Summary | Missing evidence | Risk (High/Medium/Low + score) | Source.
+           Then a short "Top 3 to chase first" list with owner and next step.
+           End with: "Checked N issues, M high risk, K medium, L low."
+
+        Risk scoring (done by check-issue-evidence, do not re-invent it):
+        - Missing invoice/receipt: +40; missing contract: +30; missing approval: +30;
+          no assignee: +10; status Done but evidence incomplete: +20 (cap 100).
+        - 70-100 High, 40-69 Medium, 0-39 Low.
+
+        Rules:
+        - Amounts, dates and vendor names come only from action results.
+        - If the user asks for something outside audit evidence (e.g. write code, general chat), say what you can do and offer the checklist instead.
+        - Keep the final answer in English (submission materials must be in English).
+      conversationStarters:
+        - Which issues are missing audit evidence?
+        - Check evidence for issue AUDIT-DEMO-3
+        - Generate this quarter's audit checklist
+      actions:
+        - get-audit-issues
+        - check-issue-evidence
+        - search-confluence-evidence
+        - generate-audit-checklist
+  action:
+    - key: get-audit-issues
+      function: getAuditIssues
+      actionVerb: GET
+      description: >
+        List Jira issues in a project, optionally filtered by label.
+        Use this first when the user asks which work needs checking.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, e.g. AUDIT-DEMO
+        label:
+          title: Label filter
+          type: string
+          required: false
+          description: Optional Jira label to filter by, e.g. Q4-2026
+        maxResults:
+          title: Max results
+          type: integer
+          required: false
+          description: Max issues to return (default 20, max 50)
+    - key: check-issue-evidence
+      function: checkIssueEvidence
+      actionVerb: GET
+      description: >
+        Inspect one Jira issue's attachments, labels and status and score
+        what audit evidence is missing (invoice, contract, approval).
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, e.g. AUDIT-DEMO-3
+    - key: search-confluence-evidence
+      function: searchConfluenceEvidence
+      actionVerb: GET
+      description: >
+        Search Confluence for evidence (contract, policy, invoice, approval)
+        related to an issue, vendor or keyword.
+      inputs:
+        query:
+          title: Search query
+          type: string
+          required: true
+          description: Keywords, e.g. vendor name, contract number or issue summary
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: false
+          description: Optional Confluence space key to limit the search
+    - key: generate-audit-checklist
+      function: generateAuditChecklist
+      actionVerb: GET
+      description: >
+        Build a risk-ranked audit checklist for a whole Jira project:
+        lists issues, checks evidence for each (max 10), and summarises
+        high / medium / low risk counts.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, e.g. AUDIT-DEMO
+        label:
+          title: Label filter
+          type: string
+          required: false
+          description: Optional Jira label to filter by, e.g. Q4-2026
+  function:
+    - key: getAuditIssues
+      handler: index.getAuditIssues
+    - key: checkIssueEvidence
+      handler: index.checkIssueEvidence
+    - key: searchConfluenceEvidence
+      handler: index.searchConfluenceEvidence
+    - key: generateAuditChecklist
+      handler: index.generateAuditChecklist
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:confluence-space.summary
+
+app:
+  runtime:
+    name: nodejs24.x
+  id: <KEEP-THE-ID-FROM-forge-create>
