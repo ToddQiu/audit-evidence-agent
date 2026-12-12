@@ -7,14 +7,14 @@
 
 > "Every quarter, finance and audit teams ask the same question: which completed work is still missing an invoice, a contract, or an approval? Today it means opening every Jira issue and checking attachments one by one."
 
-画面：Jira 里 AUDIT-DEMO 项目的 8 个任务，点开 AUDIT-DEMO-2，附件里只有一份合同。
+画面：Jira 里 AUDIT 项目的 8 个任务，点开 AUDIT-2，附件里只有一份合同。
 
 ## 0:40–1:20 Agent 登场
 
 > "This is Audit Evidence Agent, a Rovo agent built on Forge. I just ask it in plain language."
 
 画面：在 Rovo 里选 Audit Evidence Agent，输入：
-`Which issues are missing audit evidence in AUDIT-DEMO?`
+`Which issues are missing audit evidence in AUDIT?`
 等它调用 generate-audit-checklist，出现表格。
 
 ## 1:20–3:00 结果表（重点）
@@ -31,7 +31,7 @@
 
 > "Before calling something missing, the agent searches Confluence — a contract might live there instead of on the issue."
 
-画面：问 `Check evidence for issue AUDIT-DEMO-2`，看它搜 Confluence，确认 Beta 的合同确实不在，再下结论。
+画面：问 `Check evidence for issue AUDIT-2`，看它搜 Confluence，确认 Beta 的合同确实不在，再下结论。
 再切一页 Confluence 政策页：`Expense Policy — Approval thresholds`。
 
 ## 3:50–4:30 收尾：给谁用、怎么装

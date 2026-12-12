@@ -11,7 +11,7 @@
 财务/内审每季度都要回答同一个问题：哪些已完成的工作缺发票、缺合同、缺审批？
 以前是人工一个个任务点开附件看。现在：
 
-1. 在 Rovo 里选 Audit Evidence Agent，问 “Which issues are missing audit evidence in AUDIT-DEMO?”
+1. 在 Rovo 里选 Audit Evidence Agent，问 “Which issues are missing audit evidence in AUDIT?”
 2. Agent 列出任务，逐个查附件文件名，按规则打分：缺发票 +40、缺合同 +30、缺审批 +30、无负责人 +10、已完成但证据不全再 +20（满分 100；70+ 高风险）。
 3. 对疑似缺证据的任务，再去 Confluence 搜一遍合同/政策，确认是真缺还是存在别处。
 4. 输出一张表：任务 | 缺什么 | 风险 | 来源（任务号 + 附件名），最后列“先追哪 3 个”。
@@ -39,7 +39,7 @@
    forge deploy
    forge install
    ```
-7. **造演示数据**：按 `demo-data/seed-issues.md` 在 Jira 里建一个 `AUDIT-DEMO` 项目和 8 个任务（有 3 个高风险、2 个中风险、3 个低风险，故意缺不同证据），在 Confluence 里放 1-2 页合同/政策做对照。
+7. **造演示数据**：按 `demo-data/seed-issues.md` 在 Jira 里建一个 `AUDIT` 项目和 8 个任务（有 3 个高风险、2 个中风险、3 个低风险，故意缺不同证据），在 Confluence 里放 1-2 页合同/政策做对照。
 8. **录视频**：按 `demo-data/video-script.md` 录，5 分钟内、英文、公开 YouTube。
 9. **生成安装链接**：按官方“Start sharing your app”生成，供评委安装；提交表单时填类别 Business Teams + Best Agents。
 

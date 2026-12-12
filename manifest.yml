@@ -28,7 +28,7 @@ modules:
         4. generate-audit-checklist — build a risk-ranked checklist for a whole project (calls the checks above, max 10 issues).
 
         Workflow for "which work is missing evidence?":
-        1. Ask for the project key if it is not in the conversation (e.g. AUDIT-DEMO).
+        1. Ask for the project key if it is not in the conversation (e.g. AUDIT).
         2. Call generate-audit-checklist for the project, or get-audit-issues then check-issue-evidence per issue.
         3. If an issue looks short on evidence, call search-confluence-evidence with the issue summary / vendor / contract keywords before concluding it is missing.
         4. Answer as a table: Issue | Summary | Missing evidence | Risk (High/Medium/Low + score) | Source.
@@ -46,7 +46,7 @@ modules:
         - Keep the final answer in English (submission materials must be in English).
       conversationStarters:
         - Which issues are missing audit evidence?
-        - Check evidence for issue AUDIT-DEMO-3
+        - Check evidence for issue AUDIT-2
         - Generate this quarter's audit checklist
       actions:
         - get-audit-issues
@@ -55,6 +55,7 @@ modules:
         - generate-audit-checklist
   action:
     - key: get-audit-issues
+      name: Get audit issues
       function: getAuditIssues
       actionVerb: GET
       description: >
@@ -65,7 +66,7 @@ modules:
           title: Project key
           type: string
           required: true
-          description: Jira project key, e.g. AUDIT-DEMO
+          description: Jira project key, e.g. AUDIT
         label:
           title: Label filter
           type: string
@@ -77,6 +78,7 @@ modules:
           required: false
           description: Max issues to return (default 20, max 50)
     - key: check-issue-evidence
+      name: Check issue evidence
       function: checkIssueEvidence
       actionVerb: GET
       description: >
@@ -87,9 +89,10 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: Jira issue key, e.g. AUDIT-DEMO-3
+          description: Jira issue key, e.g. AUDIT-2
     - key: search-confluence-evidence
-      function: searchConfluenceEvidence
+      name: Search Confluence evidence
+      function: searchEvidence
       actionVerb: GET
       description: >
         Search Confluence for evidence (contract, policy, invoice, approval)
@@ -106,6 +109,7 @@ modules:
           required: false
           description: Optional Confluence space key to limit the search
     - key: generate-audit-checklist
+      name: Generate audit checklist
       function: generateAuditChecklist
       actionVerb: GET
       description: >
@@ -117,7 +121,7 @@ modules:
           title: Project key
           type: string
           required: true
-          description: Jira project key, e.g. AUDIT-DEMO
+          description: Jira project key, e.g. AUDIT
         label:
           title: Label filter
           type: string
@@ -128,8 +132,8 @@ modules:
       handler: index.getAuditIssues
     - key: checkIssueEvidence
       handler: index.checkIssueEvidence
-    - key: searchConfluenceEvidence
-      handler: index.searchConfluenceEvidence
+    - key: searchEvidence
+      handler: index.searchEvidence
     - key: generateAuditChecklist
       handler: index.generateAuditChecklist
 
@@ -139,6 +143,7 @@ permissions:
     - read:jira-user
     - read:confluence-content.summary
     - read:confluence-space.summary
+    - search:confluence
 
 app:
   runtime:

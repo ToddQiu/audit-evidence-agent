@@ -32,7 +32,7 @@ function issue({ attachments = [], status = 'In Progress', assignee = 'Ada', lab
     key: 'AUDIT-DEMO-9',
     fields: {
       summary: 'Test issue',
-      status: { name: status },
+      status: { name: status, statusCategory: { key: status === 'Done' ? 'done' : status === 'To Do' ? 'new' : 'indeterminate' } },
       assignee: assignee ? { displayName: assignee } : null,
       labels,
       attachment: attachments.map((filename) => ({ filename, created: '2026-12-01', author: { displayName: 'Ada' } })),

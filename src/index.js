@@ -29,8 +29,8 @@ function clampInt(value, fallback, min, max) {
   return Math.min(max, Math.max(min, n));
 }
 
-async function jiraGet(path) {
-  const res = await api.asUser().requestJira(route`${path}`);
+async function jiraGet(routePath) {
+  const res = await api.asUser().requestJira(routePath);
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new Error(`Jira request failed (${res.status}): ${text.slice(0, 200)}`);
@@ -38,8 +38,8 @@ async function jiraGet(path) {
   return res.json();
 }
 
-async function confluenceGet(path) {
-  const res = await api.asUser().requestConfluence(route`${path}`);
+async function confluenceGet(routePath) {
+  const res = await api.asApp().requestConfluence(routePath);
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new Error(`Confluence request failed (${res.status}): ${text.slice(0, 200)}`);
@@ -71,7 +71,7 @@ export function scoreEvidence(issue) {
     }
   }
   if (!fields.assignee) score += 10;
-  if (fields.status?.name === 'Done' && missing.length > 0) score += 20;
+  if (fields.status?.statusCategory?.key === 'done' && missing.length > 0) score += 20;
   score = Math.min(100, score);
 
   return {
@@ -95,11 +95,11 @@ export async function getAuditIssues(payload) {
   const maxResults = clampInt(payload?.maxResults, 20, 1, 50);
   const label = normalise(payload?.label);
 
-  let jql = `project = ${projectKey} ORDER BY updated DESC`;
-  if (label) jql = `project = ${projectKey} AND labels = ${label} ORDER BY updated DESC`;
+  let jql = `project = "${projectKey}" ORDER BY updated DESC`;
+  if (label) jql = `project = "${projectKey}" AND labels = "${label}" ORDER BY updated DESC`;
 
   const data = await jiraGet(
-    `/rest/api/3/search/jql?jql=${encodeURIComponent(jql)}&fields=summary,status,assignee,labels,updated&maxResults=${maxResults}`
+    route`/rest/api/3/search/jql?jql=${jql}&fields=summary,status,assignee,labels,updated&maxResults=${String(maxResults)}`
   );
   const issues = (data.issues ?? []).map((i) => ({
     issueKey: i.key,
@@ -117,21 +117,25 @@ export async function checkIssueEvidence(payload) {
   const issueKey = normalise(payload?.issueKey).toUpperCase();
   if (!issueKey) throw new Error('issueKey is required, e.g. AUDIT-DEMO-3');
   const issue = await jiraGet(
-    `/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=summary,status,assignee,labels,attachment`
+    route`/rest/api/3/issue/${issueKey}?fields=summary,status,assignee,labels,attachment`
   );
   return scoreEvidence(issue);
 }
 
 // Action 3: search Confluence for supporting evidence.
-export async function searchConfluenceEvidence(payload) {
+export async function searchEvidence(payload) {
   const query = normalise(payload?.query);
   if (!query) throw new Error('query is required, e.g. a vendor or contract name');
   const spaceKey = normalise(payload?.spaceKey).toUpperCase();
-  let cql = `text ~ "${query.replace(/"/g, '')}"`;
-  if (spaceKey) cql = `space = ${spaceKey} AND text ~ "${query.replace(/"/g, '')}"`;
+  const terms = query.replace(/"/g, '').split(/\s+/).filter((w) => w.length > 2);
+  const termCql = terms.length
+    ? terms.map((w) => `(title ~ "${w}" OR text ~ "${w}")`).join(' AND ')
+    : `text ~ "${query.replace(/"/g, '')}"`;
+  let cql = `type = page AND ${termCql}`;
+  if (spaceKey) cql = `space = ${spaceKey} AND ${cql}`;
 
   const data = await confluenceGet(
-    `/wiki/rest/api/search?cql=${encodeURIComponent(cql)}&limit=5`
+    route`/wiki/rest/api/search?cql=${cql}&limit=10`
   );
   const results = (data.results ?? []).map((r) => ({
     title: r.title ?? r.content?.title ?? '',

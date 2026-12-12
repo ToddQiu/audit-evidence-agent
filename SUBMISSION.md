@@ -18,7 +18,7 @@ Apps for Business Teams
 ## Description (paste into Devpost)
 Finance and audit teams ask the same question every quarter: which completed work is still missing an invoice, a contract, or an approval? Today that means opening every Jira issue and checking attachments one by one.
 
-Audit Evidence Agent is a Rovo agent built on Forge. Ask "Which issues are missing audit evidence in AUDIT-DEMO?" and it:
+Audit Evidence Agent is a Rovo agent built on Forge. Ask "Which issues are missing audit evidence in AUDIT?" and it:
 1. Lists the issues in the project (Jira).
 2. Checks each issue's attachments, labels and status, and scores missing evidence — missing invoice +40, missing contract +30, missing approval +30, no assignee +10, Done-but-incomplete +20 (cap 100; 70+ High).
 3. Searches Confluence before calling anything missing, in case the contract or policy lives there instead of on the issue.
@@ -32,8 +32,8 @@ Built on Atlassian Forge (`rovo:agent` module) and integrates with Jira and Conf
 ## Installation instructions (for judges)
 1. Open the installation link: [PASTE LINK HERE]
 2. Select your Jira + Confluence site and approve the read-only scopes (`read:jira-work`, `read:jira-user`, `read:confluence-content.summary`, `read:confluence-space.summary`).
-3. In Jira, create a project with key `AUDIT-DEMO` and the 8 demo issues in `demo-data/seed-issues.md` (or use your own project key — the agent asks for it if it is not in the conversation).
-4. In Rovo, open Audit Evidence Agent and ask: "Generate this quarter's audit checklist for AUDIT-DEMO"
+3. In Jira, create a project with key `AUDIT` and the 8 demo issues in `demo-data/seed-issues.md` (or use your own project key — the agent asks for it if it is not in the conversation).
+4. In Rovo, open Audit Evidence Agent and ask: "Generate this quarter's audit checklist for AUDIT"
 
 ## Demo video
 [PASTE PUBLIC YOUTUBE LINK HERE — under 5 minutes]
